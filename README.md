@@ -24,7 +24,8 @@ repository you have open.
    ```
 
 3. In **GitHub Copilot App**, choose **Add repository → local folder** and select
-   `C:\workshops\bcldb\bcldb-copilot-workshop`. Start a new chat in that project.
+   `C:\workshops\bcldb\bcldb-copilot-workshop`. When asked, trust the repository,
+   then start a new chat in that project.
 
 ## 2. What is in this repository
 

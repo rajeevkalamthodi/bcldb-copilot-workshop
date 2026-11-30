@@ -38,10 +38,22 @@ $parameters = @(
 if ($LASTEXITCODE -ne 0) { throw 'Foundation preview failed. Nothing has been deployed.' }
 if (-not $Deploy) { Write-Output 'Preview only. Re-run with -Deploy after reviewing it.'; return }
 
-$outputs = & az deployment sub create --name "$Prefix-foundation" --location $Location @common `
-    --template-file "$root\infra\main.bicep" --parameters @parameters --query properties.outputs -o json |
-    ConvertFrom-Json
-if ($LASTEXITCODE -ne 0) { throw 'Foundation deployment failed. Inspect the deployment operations.' }
+$existing = az deployment sub show --name "$Prefix-foundation" @common --query properties.provisioningState -o tsv 2>$null
+if ($existing -eq 'Succeeded') {
+    Write-Output 'Foundation already provisioned; reusing its outputs.'
+    $outputs = az deployment sub show --name "$Prefix-foundation" @common --query properties.outputs -o json | ConvertFrom-Json
+}
+else {
+    foreach ($attempt in 1..2) {
+        $json = & az deployment sub create --name "$Prefix-foundation" --location $Location @common `
+            --template-file "$root\infra\main.bicep" --parameters @parameters --query properties.outputs -o json
+        if ($LASTEXITCODE -eq 0) { break }
+        if ($attempt -eq 2) { throw 'Foundation deployment failed twice. Inspect the deployment operations.' }
+        Write-Warning 'Foundation deployment failed (PostgreSQL can be briefly busy after creation). Retrying in 90 seconds.'
+        Start-Sleep -Seconds 90
+    }
+    $outputs = $json | ConvertFrom-Json
+}
 $registry = $outputs.registryName.value
 
 $tag = 'r' + (Get-Date -Format 'yyyyMMddHHmm')
@@ -57,6 +69,10 @@ $operator = & az deployment group create --name "$Prefix-db-operator" --resource
         image="$($outputs.registryServer.value)/database-operator@$digest" sqlBase64=$sql `
     --query properties.outputs -o json | ConvertFrom-Json
 if ($LASTEXITCODE -ne 0) { throw 'Database-operator deployment failed.' }
+
+# Exact-IP rules for the environment's outbound addresses (shared by apps and the operator job).
+& "$root\scripts\Set-DatabaseFirewall.ps1" -SubscriptionId $SubscriptionId -ResourceGroupName $ResourceGroupName `
+    -ServerName $outputs.postgresName.value -AppNames "$Prefix-branchflow"
 
 $handout = [ordered]@{
     subscriptionId = "$SubscriptionId"; resourceGroup = $ResourceGroupName; location = $Location

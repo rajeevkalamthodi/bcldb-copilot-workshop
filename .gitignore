@@ -1,0 +1,16 @@
+**/bin/
+**/obj/
+**/node_modules/
+**/dist/
+**/target/
+**/.env
+**/.env.*
+!**/.env.example
+**/test-results/
+**/playwright-report/
+**/__pycache__/
+**/*.user
+**/*.log
+.azure/local.*
+.azure/*/config.json
+infra/*.json

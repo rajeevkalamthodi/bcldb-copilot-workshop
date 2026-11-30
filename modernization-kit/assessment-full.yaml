@@ -1,0 +1,4 @@
+# Documented Modernize CLI setting. Keep the file reviewable and versioned.
+# Full analysis adds architecture, APIs, configuration, workflows,
+# dependencies and data-model insights to issue scanning.
+analysisCoverage: full

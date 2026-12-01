@@ -11,7 +11,7 @@
 - Map plans, tests and evidence to BF/NFR IDs. Never weaken a requirement or skip a
   failing test to make a check pass.
 - Treat `docs/design-brief.md` as teaching context only. `modernization-kit/` is
-  for the afternoon PhotoAlbum-Java fork, so do not implement it here.
+  for the afternoon PhotoAlbum-Java clone, so do not implement it here.
 - This workshop runs locally. Do not create or change cloud resources. Ask before
   any destructive action. Never put secrets in chat, source or logs.
 - Run commands from the repository root unless a step says otherwise. Use Windows

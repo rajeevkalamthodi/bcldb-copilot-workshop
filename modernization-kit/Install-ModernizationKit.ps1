@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-Copy the afternoon modernization kit into your PhotoAlbum-Java fork.
+Copy the afternoon modernization kit into your PhotoAlbum-Java clone.
 
 .EXAMPLE
 # From the root of your PhotoAlbum-Java clone:

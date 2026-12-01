@@ -3,7 +3,7 @@
 Status: workshop baseline proposal; review before planning.
 
 `modernization-kit\Install-ModernizationKit.ps1` copies this file to
-`docs\modernization\brief.md` in your PhotoAlbum-Java fork. Edit that copy, record decisions below, and make every later
+`docs\modernization\brief.md` in your PhotoAlbum-Java clone. Edit that copy, record decisions below, and make every later
 prompt read it. Do not replace approved decisions with a new one-line goal.
 This is an instructional scenario, not BCLDB enterprise architecture policy.
 

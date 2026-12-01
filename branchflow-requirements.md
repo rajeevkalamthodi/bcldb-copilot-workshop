@@ -76,7 +76,7 @@ Add new IDs rather than reusing the identity of a removed feature.
 | ID | Requirement | Verification |
 |---|---|---|
 | NFR-01 | React + TypeScript frontend, ASP.NET Core net10.0 backend, PostgreSQL 16. | Inspect project targets and lockfiles; build frontend/API and exercise real PostgreSQL, not an in-memory replacement. |
-| NFR-02 | One same-origin Linux/amd64 container on port 8080 serves React and the API. | Build/run the deployable image and verify its platform, non-root runtime and actual routes. |
+| NFR-02 | One same-origin Linux container on port 8080 serves React and the API, built for the machine's native platform (linux/amd64 on Intel/AMD, linux/arm64 on Windows on Arm) from multi-arch base images. | Build/run the image and verify its platform matches the machine, non-root runtime and actual routes. |
 | NFR-03 | Parameterized asynchronous SQL or EF, strict server validation, cancellation and explicit errors. | Focused API tests cover invalid input, missing/cross-workspace records, concurrency and unavailable dependencies. |
 | NFR-04 | Protect browser mutations; keep CORS closed; use secure HttpOnly workspace cookies in HTTPS. | Check real HTTP rejection paths and browser behavior; do not disable CSRF or broaden CORS to repair a test. |
 | NFR-05 | Explicit idempotent schema initialization; operator and runtime privileges are separate. | Apply schema as operator; run application with CRUD grants and no runtime schema-creation/admin requirement. |

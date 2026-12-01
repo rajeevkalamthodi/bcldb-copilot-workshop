@@ -22,6 +22,7 @@ $copies = [ordered]@{
     'brief.md'                                  = 'docs\modernization\brief.md'
     'assessment-full.yaml'                      = 'docs\modernization\assessment-full.yaml'
     'synthetic-photo.png'                       = 'docs\modernization\fixtures\synthetic-photo.png'
+    'photoalbum-grants.sql'                     = 'docs\modernization\photoalbum-grants.sql'
     'skills\workshop-readiness-contract\SKILL.md' = '.github\skills\workshop-readiness-contract\SKILL.md'
 }
 foreach ($source in $copies.Keys) {

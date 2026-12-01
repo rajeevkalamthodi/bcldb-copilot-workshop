@@ -35,7 +35,7 @@ The workshop does not deploy to Azure. Verify everything locally with Docker.
 |---|---|
 | Database | PostgreSQL 16 in a Docker Compose service bound to `127.0.0.1`, database `photoalbum` |
 | Schema and grants | Applied by a separate, explicit operator step with the PostgreSQL administrator account, never by the app. Runtime role `photoalbum_runtime` gets only the rights in `docs\modernization\photoalbum-grants.sql` (copied by the kit installer), which expects the psql variable `runtime_role` (for example `psql -v runtime_role=photoalbum_runtime -f photoalbum-grants.sql`) |
-| App | One linux/amd64, non-root container on port 8080, configured only through environment variables, run with Docker Compose next to the database |
+| App | One non-root container on port 8080, configured only through environment variables, run with Docker Compose next to the database. Build it for the local machine's native platform (linux/arm64 on Windows on Arm); the Dockerfile must use multi-arch base images so the later cloud build can target linux/amd64 |
 | Connections | Budget for a small managed server later: at most 10 pooled connections in total |
 | Secrets | Local `.env` file excluded from Git; the synthetic admin password is generated locally and never committed |
 

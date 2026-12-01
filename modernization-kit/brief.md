@@ -16,30 +16,34 @@ This is an instructional scenario, not BCLDB enterprise architecture policy.
 | MOD-03 | Make architecture choices explicit | Options comparison and approved decision record, not a preselected microservice rewrite |
 | MOD-04 | Upgrade Java and Spring Boot | Java 21, supported Spring Boot 4.1.3 baseline, compatible dependency graph and real build |
 | MOD-05 | Replace Oracle application dependencies with PostgreSQL | Explicit PostgreSQL schema; real bytea roundtrip; supported SQL/ORM mappings |
-| MOD-06 | Use a non-admin runtime identity | Managed identity, refreshed database credentials, certificate-validated TLS and verified narrow grants |
+| MOD-06 | Use a non-admin runtime database role | Separate schema (operator) and runtime roles, verified narrow grants, credentials only from environment variables |
 | MOD-07 | Protect state-changing requests | Authenticated uploads/deletes, working CSRF, bounded inputs and meaningful rejection checks |
-| MOD-08 | Run a stateless Linux container on Azure Container Apps | Non-root runtime, port 8080, separate live/ready probes, external durable photo storage |
-| MOD-09 | Make operations and recovery reviewable | Secrets outside source, safe logs, pool/scale budget, revision rollback and explicit data recovery limitations |
-| MOD-10 | Prove the deployed result | Browser and API journey, bytes, restart/revision persistence, authorization, logs and actual Azure inventory |
+| MOD-08 | Produce a stateless, cloud-ready Linux container | Non-root runtime, port 8080, separate live/ready endpoints, photos stored only in PostgreSQL |
+| MOD-09 | Make operations and recovery reviewable | Secrets outside source, safe logs, connection-pool budget, image rollback and explicit data recovery limitations |
+| MOD-10 | Prove the result in the production container | Browser and API journey, bytes, persistence across container restart, authorization and logs, all against local PostgreSQL 16 |
 
 Use fresh synthetic data. The workshop does not establish an original Oracle
-runtime, move production Oracle data, implement enterprise identity, rewrite
+runtime, move production Oracle data, deploy to Azure, implement enterprise identity, rewrite
 the afternoon UI in React, introduce Kubernetes, or split the app into services.
 React is a morning requirement; it is not automatically a modernization target.
 
-## Provided Azure environment (fixed facts)
+## Local verification environment (fixed facts)
 
-The facilitator preprovisions each pair's resource group before the workshop.
-Design and plan against these facts; do not provision alternatives.
+The workshop does not deploy to Azure. Verify everything locally with Docker.
 
 | Item | Fact |
 |---|---|
-| Compute | One Container Apps environment (Consumption) with a placeholder app whose name ends in `-photoalbum`. `..\bcldb-copilot-workshop\infra\application.bicep` deploys it: port 8080, startup/liveness/readiness probes, 0-2 replicas, HTTPS ingress |
-| App identity | User-assigned managed identity ending in `-photoalbum`, already granted AcrPull; used for image pull and PostgreSQL Entra sign-in (`AZURE_CLIENT_ID`) |
-| Registry | Basic ACR; publish with `..\bcldb-copilot-workshop\scripts\Publish-WorkshopImage.ps1` (linux/amd64, verified digest) |
-| PostgreSQL | Flexible Server 16, Burstable Standard_B1ms (max 50 connections, shared with BranchFlow, which may use 20). Entra-only authentication, database `photoalbum`, exact-IP firewall. PhotoAlbum budget: at most 10 connections in total (5 per replica) |
-| Schema and grants | Manual Container Apps job ending in `-db-operator`, with its own identity (PostgreSQL Entra administrator). Apply the explicit schema file and `..\bcldb-copilot-workshop\modernization-kit\photoalbum-grants.sql` with `..\bcldb-copilot-workshop\scripts\Initialize-Database.ps1` for runtime role `photoalbum_runtime`. The app never runs DDL |
-| Logs and secrets | Log Analytics workspace attached to the environment; Container Apps secrets (no Key Vault in the workshop) |
+| Database | PostgreSQL 16 in a Docker Compose service bound to `127.0.0.1`, database `photoalbum` |
+| Schema and grants | Applied by a separate, explicit operator step with the PostgreSQL administrator account, never by the app. Runtime role `photoalbum_runtime` gets only the rights in `..\bcldb-copilot-workshop\modernization-kit\photoalbum-grants.sql`, which expects the psql variable `runtime_role` (for example `psql -v runtime_role=photoalbum_runtime -f photoalbum-grants.sql`) |
+| App | One linux/amd64, non-root container on port 8080, configured only through environment variables, run with Docker Compose next to the database |
+| Connections | Budget for a small managed server later: at most 10 pooled connections in total |
+| Secrets | Local `.env` file excluded from Git; the synthetic admin password is generated locally and never committed |
+
+Azure Container Apps with Azure Database for PostgreSQL is the **proposed
+target** for a later deployment. Record Azure-specific needs (managed identity,
+token refresh, TLS verification, registry, probes and scale) as design notes and
+follow-on work. Do not provision Azure resources or add Azure-only code paths
+that cannot be tested locally.
 
 ## Approved behavior corrections
 
@@ -65,8 +69,8 @@ Design and plan against these facts; do not provision alternatives.
 | Option | Strategy and platform | Useful when | Workshop decision |
 |---|---|---|---|
 | Retain/rehost | Keep the current app and Oracle, for example on a VM | A temporary hosting move has priority over code changes | Comparison only; does not meet the workshop upgrade/database outcomes |
-| Replatform on App Service | Upgrade the Java web app and use managed PostgreSQL | A managed web-app runtime is preferred over container portability | Valid alternative to discuss, not the assigned deployment target |
-| Replatform on Container Apps | One upgraded Java/Thymeleaf container plus managed PostgreSQL | Preserve the experience while teaching containers and managed identities | Proposed core path; explicit Azure Container Apps requirement |
+| Replatform on App Service | Upgrade the Java web app and use managed PostgreSQL | A managed web-app runtime is preferred over container portability | Valid alternative to discuss |
+| Replatform on Container Apps | One upgraded Java/Thymeleaf container plus managed PostgreSQL | Preserve the experience while making the app container-ready | Proposed target; the workshop builds and verifies the container locally |
 | Rearchitect | Split frontend/API and move media to Blob Storage, potentially add React | Independent scaling or a new product experience justifies broader change | Extension only; requires a new scope, plan and rehearsal |
 
 Compare compatibility, retained behavior, delivery time, operating complexity,
@@ -80,13 +84,13 @@ AKS is not a default improvement; require a concrete Kubernetes/platform need.
 | Decision | Proposed baseline | Record when reviewing |
 |---|---|---|
 | Migration boundary | Upgrade and replatform the existing application as one deployment unit | Why a smaller boundary would not meet the outcomes; why a rewrite is unnecessary |
-| Compute and UI | Azure Container Apps; retain Thymeleaf and existing navigation | Alternatives rejected and implications for session/state handling |
+| Compute and UI | One container, proposed for Azure Container Apps; retain Thymeleaf and existing navigation | Alternatives rejected and implications for session/state handling |
 | Database and photos | PostgreSQL 16 with bytea and explicit schema | Actual types, limits, identifiers and transaction semantics found in source |
-| Identity | Separate operator and app user-assigned identities | Azure roles versus SQL grants; deterministic identity and token renewal |
+| Database access | Separate operator (schema) and runtime roles; credentials from environment variables | Grants actually needed; Azure managed identity as a documented follow-on |
 | Application authentication | Synthetic workshop admin; public reading where supported | Intentional changes from baseline; CSRF and anonymous-mutation tests |
-| Networking | Exact egress allowlist and TLS for the bounded lab | Private networking as production follow-on, not secretly added infrastructure |
+| Networking | Local Docker network with ports bound to 127.0.0.1 | Azure networking and TLS verification as design notes, not workshop infrastructure |
 | Operations | Live is process health; ready includes database/schema; bounded scale | Pool budget against server connection limits; no secrets/photo data in logs |
-| Cutover and recovery | Fresh synthetic schema, verified image/revision | Rollback of code is not rollback of a database schema or deleted media |
+| Cutover and recovery | Fresh synthetic schema, tagged image | Rollback of code is not rollback of a database schema or deleted media |
 
 Use `docs\modernization\target-decisions.md` for the reviewed record. Include
 status, rationale, rejected alternatives, consequences, open questions and
@@ -103,13 +107,13 @@ block plan approval. A changed target invalidates the affected plan and checks.
 | `docs\modernization\artifact-index.md` | Map architecture, APIs, configuration, workflows, dependencies and data model to real artifacts |
 | Current-state diagrams | Application layers and component relationships, with source references and declared-versus-observed distinctions |
 | `docs\modernization\target-decisions.md` | Reviewed alternatives and accepted architecture decisions |
-| Target topology and photo-flow diagrams | Azure resources, trust boundaries, identities, data flow and failure paths |
+| Target topology and photo-flow diagrams | Proposed Azure resources (design only), trust boundaries, data flow and failure paths |
 | `docs\modernization\data-security-operations.md` | Mapping, grants, token renewal, CSRF, health, capacity and rollback strategy |
 | Native plan and tasks | Explicit prerequisites, skills, concrete acceptance evidence and traceability to approved decisions |
-| `docs\modernization\verification.md` | Results mapped to MOD IDs, image/revision identity, remaining limitations and sanitized evidence |
+| `docs\modernization\verification.md` | Results mapped to MOD IDs, image tag, remaining limitations and sanitized evidence |
 
 Architecture diagrams are source/design artifacts, not evidence that resources
-exist. Label diagrams **current source**, **proposed target**, or **as deployed**.
+exist. Label diagrams **current source**, **proposed target**, or **verified locally**.
 Render and review them; validate nodes and arrows, not merely Mermaid syntax.
 If Copilot fills a missing insight, label it as a Copilot supplement rather than
 claiming Modernize CLI produced it.
@@ -119,4 +123,4 @@ claiming Modernize CLI produced it.
 | Version | Change | Approval state |
 |---|---|---|
 | 1.0 | Added explicit discovery, full analysis, architecture options, diagrams and operational decisions | Review before participant plan creation |
-| 1.1 | Added provided Azure environment facts and approved behavior corrections | Rehearsal finding, November 30 |
+| 1.1 | Local-only verification (no Azure deployment); approved behavior corrections | Workshop scope change, November 30 |

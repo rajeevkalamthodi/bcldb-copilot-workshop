@@ -7,8 +7,8 @@ training material; BCLDB has not supplied internal requirements.
 ## Two deliberately separate repositories
 
 1. **BranchFlow**: build a new React/TypeScript + ASP.NET Core .NET 10
-   distribution-exception desk, backed by PostgreSQL and deployed to Azure
-   Container Apps. Keep the domain small enough for a half-day.
+   distribution-exception desk, backed by PostgreSQL and verified as a production
+   container with Docker. Keep the domain small enough for a half-day.
 2. **PhotoAlbum-Java**: modernize the exact Microsoft Learn Java sample at
    `0d5a4c47fa229c48bd99c625c69f80af5096a091`, preserving upload/gallery/detail/
    delete behavior and security. Do not rewrite its frontend into React:
@@ -45,14 +45,14 @@ Never tell participants to disable security prompts or grant blanket trust.
 | 10:20-10:35 | Break |
 | 10:35-11:20 | Build and refine the React experience |
 | 11:20-11:45 | Test and repair a user journey |
-| 11:45-12:30 | Deploy, verify persistence and review |
+| 11:45-12:30 | Run the production container, verify persistence and review |
 | 12:30-13:15 | Lunch |
 | 13:15-13:35 | Open pinned PhotoAlbum and baseline |
 | 13:35-14:05 | Assess in Modernize CLI through Copilot |
 | 14:05-14:25 | Plan and approve bounded modernization |
 | 14:25-14:40 | Break |
 | 14:40-15:25 | Execute and inspect changes |
-| 15:25-16:05 | Deploy and verify photo lifecycle |
+| 15:25-16:05 | Run the modernized container and verify the photo lifecycle |
 | 16:05-16:30 | Compare approaches, costs and cleanup |
 
 ## Public sources

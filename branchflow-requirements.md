@@ -13,7 +13,7 @@ the scenario; its particular processes and records are invented for training.
 Use synthetic data only.
 
 This is the **single authoritative requirements file** for BranchFlow.
-Development, review, testing and deployment prompts must read it. The feature
+Development, review and testing prompts must read it. The feature
 table displayed in the workshop guide and its planning prompt is generated from
 this file. Edit this file, not those generated copies.
 
@@ -47,10 +47,10 @@ Add new IDs rather than reusing the identity of a removed feature.
 | BF-06 | Controlled lifecycle | Move work forward consistently. | Only Open -> Investigating -> Resolved is accepted; stale or invalid transitions are rejected without losing existing data. |
 | BF-07 | Resolution note | Explain how the exception was resolved. | A nonblank resolution note is required by the API, not only the form; the saved note remains visible after reload. |
 | BF-08 | Append-only history | Retain a clear account of changes. | Creation and successful lifecycle changes append timestamped events; a rejected action does not invent a successful event. |
-| BF-09 | Durable PostgreSQL data | Keep work beyond a process restart. | Records, resolution notes and history survive an API restart or a new deployed revision using the same database. |
+| BF-09 | Durable PostgreSQL data | Keep work beyond a process restart. | Records, resolution notes and history survive an API or container restart using the same database. |
 | BF-10 | Polished responsive React UI | Work comfortably on desktop, tablet and mobile. | Unaltered official logo, BCLDB-inspired crimson/charcoal theme, labelled controls and visible focus; essential journey works at 1440, 768 and 390px without page overflow. |
 | BF-11 | Honest UI states | Understand loading, empty results and failures. | Loading, empty, validation, error and retry states are usable; failed requests preserve entered form data and never display false success. |
-| BF-12 | Observable Azure deployment | Run and diagnose the same app in Azure. | HTTPS Container Apps deployment uses one React/.NET image, PostgreSQL managed identity, working liveness/readiness probes and the real deployed user journey. |
+| BF-12 | Production container | Run the finished app the way it would ship. | One React/.NET image runs with Docker Compose against PostgreSQL, with working liveness/readiness endpoints and the complete user journey in that container. |
 <!-- BRANCHFLOW-FEATURE-TABLE:END -->
 
 ## Data and behavior rules
@@ -80,7 +80,7 @@ Add new IDs rather than reusing the identity of a removed feature.
 | NFR-03 | Parameterized asynchronous SQL or EF, strict server validation, cancellation and explicit errors. | Focused API tests cover invalid input, missing/cross-workspace records, concurrency and unavailable dependencies. |
 | NFR-04 | Protect browser mutations; keep CORS closed; use secure HttpOnly workspace cookies in HTTPS. | Check real HTTP rejection paths and browser behavior; do not disable CSRF or broaden CORS to repair a test. |
 | NFR-05 | Explicit idempotent schema initialization; operator and runtime privileges are separate. | Apply schema as operator; run application with CRUD grants and no runtime schema-creation/admin requirement. |
-| NFR-06 | Entra-only PostgreSQL authentication in Azure using deterministic managed identity and refreshed tokens. | Verify connection configuration, identity mapping, SQL grants and token renewal; no baked-in or chat-pasted credentials. |
+| NFR-06 | Database credentials come only from environment variables or a local, Git-ignored `.env`; the app connects as the restricted runtime role. | Inspect configuration and Git history; no baked-in or chat-pasted credentials; runtime role cannot create or drop objects. |
 | NFR-07 | Process liveness is independent of PostgreSQL; readiness checks the database. | Prove healthy -> database unavailable -> recovered behavior without replacing errors with empty successful data. |
 | NFR-08 | Accessible controls, keyboard operation, responsive layout and reduced-motion support. | Browser checks cover labels, focus, dialogs, status feedback, viewport widths and console/network errors. |
 | NFR-09 | Official logo unmodified; crimson, charcoal and light neutrals; properly licensed typography. | Review desktop/mobile screenshots against the public brand source and the synthetic-training disclaimer. |
@@ -93,7 +93,7 @@ decisions; enterprise user authentication/authorization; personal information;
 AI chat; microservices; Kubernetes; Redis; notifications; offline synchronization;
 production availability or compliance claims.
 
-Private networking, enterprise identity, backup/restore drills, CI/CD and
+Azure deployment, private networking, enterprise identity, backup/restore drills, CI/CD and
 operational governance are production follow-on work, not silently implemented
 extras for the half-day lab.
 
@@ -105,7 +105,7 @@ extras for the half-day lab.
    A label/layout change is lower risk than adding an API field or lifecycle
    state, which also affects schema, validation, filters and tests.
 3. Keep security, data-isolation and deployment constraints unless a deliberate
-   redesign has been reviewed. Editing a file never authorizes additional Azure
+   redesign has been reviewed. Editing a file never authorizes cloud
    spending, production access or broader permissions.
 4. Approve the revised scope and implementation plan before code changes.
    Record the change below and commit the reviewed requirement version.
@@ -122,7 +122,7 @@ extras for the half-day lab.
 ## Definition of done
 
 The approved features work through React -> .NET -> real PostgreSQL, relevant
-positive/negative checks pass, a deployed journey demonstrates persistence, and
+positive/negative checks pass, the production-container journey demonstrates persistence, and
 evidence records requirement IDs and actual outcomes. No unresolved failure is
 presented as a completed checkpoint. Participant customizations need their own
 checks; the reference rehearsal does not automatically validate edited features.

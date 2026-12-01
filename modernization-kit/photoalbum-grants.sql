@@ -1,5 +1,6 @@
--- Apply as the database operator after the schema and Entra role mapping.
--- ..\bcldb-copilot-workshop\scripts\Initialize-Database.ps1 supplies runtime_role as a validated psql variable.
+-- Apply as the PostgreSQL administrator (operator) after the schema, for example:
+--   psql -v runtime_role=photoalbum_runtime -f photoalbum-grants.sql
+-- runtime_role must be a plain role name (letters, digits, underscore).
 BEGIN;
 REVOKE CREATE ON SCHEMA public FROM PUBLIC;
 REVOKE ALL ON TABLE public.photos FROM PUBLIC;

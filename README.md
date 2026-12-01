@@ -34,11 +34,7 @@ repository you have open.
 | `branchflow-requirements.md` | Labs 1–5 | **Edit this file.** It is the single source of truth for the app you build: features, acceptance checks and constraints. |
 | `AGENTS.md` | All labs | Rules Copilot follows in this repository. |
 | `docs/design-brief.md` | Lab 1 | Teaching context only. It does not define features. |
-| `infra/` | Lab 5 | Bicep for the Container App deployment. Your facilitator has already created your Azure environment. |
-| `scripts/` | Labs 5 and 10 | Helpers to publish images, open exact database firewall rules and apply schema and grants. |
-| `database-operator/` | Labs 5 and 10 | Container used by the manual job that applies schema and grants. |
 | `modernization-kit/` | Labs 6–10 | Afternoon files that are copied into your PhotoAlbum-Java fork. |
-| `facilitator/` | Before the workshop | Facilitator script that creates each pair's Azure environment. Participants do not run it. |
 
 You will create a `branchflow/` folder in Lab 2. This repository does not contain
 the finished application.
@@ -68,6 +64,6 @@ local project and use the afternoon prompts there.
 ## 4. Rules for the day
 
 - Do not commit secrets, `.env` files, tokens or `.azure/local.*` files.
-- Use only the Azure subscription and resource group your facilitator assigns.
+- Everything runs locally with Docker; no cloud account is needed.
 - Read every plan Copilot proposes before approving it, and run the checks.
   Fix failures instead of skipping them.

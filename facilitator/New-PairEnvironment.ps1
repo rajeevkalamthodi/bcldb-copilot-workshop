@@ -86,4 +86,4 @@ New-Item -ItemType Directory "$root\.azure" -Force | Out-Null
 $handout | ConvertTo-Json | Set-Content "$root\.azure\local.pair-$Prefix.json" -Encoding utf8NoBOM
 Write-Output 'Pair environment ready. Give the pair only these non-secret values:'
 $handout | ConvertTo-Json
-Write-Output 'Grant the pair Contributor + Role Based Access Control Administrator (or Owner) on this resource group only.'
+Write-Output 'Grant the pair Contributor on this resource group only. Identities, AcrPull and PostgreSQL administrators already exist; the labs create no role assignments.'

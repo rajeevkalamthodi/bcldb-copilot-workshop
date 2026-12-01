@@ -27,6 +27,27 @@ runtime, move production Oracle data, implement enterprise identity, rewrite
 the afternoon UI in React, introduce Kubernetes, or split the app into services.
 React is a morning requirement; it is not automatically a modernization target.
 
+## Provided Azure environment (fixed facts)
+
+The facilitator preprovisions each pair's resource group before the workshop.
+Design and plan against these facts; do not provision alternatives.
+
+| Item | Fact |
+|---|---|
+| Compute | One Container Apps environment (Consumption) with a placeholder app whose name ends in `-photoalbum`. `..\bcldb-copilot-workshop\infra\application.bicep` deploys it: port 8080, startup/liveness/readiness probes, 0-2 replicas, HTTPS ingress |
+| App identity | User-assigned managed identity ending in `-photoalbum`, already granted AcrPull; used for image pull and PostgreSQL Entra sign-in (`AZURE_CLIENT_ID`) |
+| Registry | Basic ACR; publish with `..\bcldb-copilot-workshop\scripts\Publish-WorkshopImage.ps1` (linux/amd64, verified digest) |
+| PostgreSQL | Flexible Server 16, Burstable Standard_B1ms (max 50 connections, shared with BranchFlow, which may use 20). Entra-only authentication, database `photoalbum`, exact-IP firewall. PhotoAlbum budget: at most 10 connections in total (5 per replica) |
+| Schema and grants | Manual Container Apps job ending in `-db-operator`, with its own identity (PostgreSQL Entra administrator). Apply the explicit schema file and `..\bcldb-copilot-workshop\modernization-kit\photoalbum-grants.sql` with `..\bcldb-copilot-workshop\scripts\Initialize-Database.ps1` for runtime role `photoalbum_runtime`. The app never runs DDL |
+| Logs and secrets | Log Analytics workspace attached to the environment; Container Apps secrets (no Key Vault in the workshop) |
+
+## Approved behavior corrections
+
+- A failed database read returns an error response, never an empty, successful
+  gallery. This intentionally changes the baseline, which showed an empty page.
+- Anonymous upload and delete are rejected. With CSRF enabled the status may be
+  403 rather than 401; record the actual status.
+
 ## Discovery questions
 
 - What are the entry points, route contracts, components and dependencies?
@@ -98,3 +119,4 @@ claiming Modernize CLI produced it.
 | Version | Change | Approval state |
 |---|---|---|
 | 1.0 | Added explicit discovery, full analysis, architecture options, diagrams and operational decisions | Review before participant plan creation |
+| 1.1 | Added provided Azure environment facts and approved behavior corrections | Rehearsal finding, November 30 |

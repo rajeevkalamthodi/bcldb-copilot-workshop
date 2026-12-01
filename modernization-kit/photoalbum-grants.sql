@@ -1,5 +1,5 @@
 -- Apply as the database operator after the schema and Entra role mapping.
--- Initialize-Database.ps1 supplies runtime_role as a validated psql variable.
+-- ..\bcldb-copilot-workshop\scripts\Initialize-Database.ps1 supplies runtime_role as a validated psql variable.
 BEGIN;
 REVOKE CREATE ON SCHEMA public FROM PUBLIC;
 REVOKE ALL ON TABLE public.photos FROM PUBLIC;
